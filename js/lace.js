@@ -41,6 +41,27 @@
     x.closePath(); x.stroke();
   }
 
+  /** 글씨를 낮은 해상도로 그린 뒤 늘려서 살짝 흐리게 보이게 함 (blur 필터는 사파리·저장 라이브러리에서 안 됨) */
+  const SOFT = 0.95;      // 작을수록 더 흐림
+  const SOFT_ALPHA = 0.78; // 작을수록 더 연함
+  function softText(node, res) {
+    const cv = node.querySelector('canvas'), pad = 6;
+    const W = node.offsetWidth + pad * 2, H = node.offsetHeight + pad * 2;
+    if (W <= pad * 2) return;
+    const cs = getComputedStyle(node), ls = parseFloat(cs.letterSpacing) || 0;
+    cv.width = Math.ceil(W * res); cv.height = Math.ceil(H * res);
+    cv.style.cssText = `left:${-pad}px;top:${-pad}px;width:${W}px;height:${H}px`;
+    const x = cv.getContext('2d');
+    x.scale(cv.width / W, cv.height / H);
+    x.font = `${cs.fontSize} ${cs.fontFamily}`;
+    x.textBaseline = 'middle';
+    x.fillStyle = getComputedStyle(node.parentNode).color;
+    x.globalAlpha = SOFT_ALPHA;
+    const chars = [...node.textContent].map((c) => [c, x.measureText(c).width + ls]);
+    let at = (W - chars.reduce((n, c) => n + c[1], -ls)) / 2;
+    for (const [c, w] of chars) { x.fillText(c, at, H / 2); at += w; }
+  }
+
   const D = '디데이', P = '아이콘 사진', C = '꾸밈 · 색';
   const items = [['girls', 'Girls'], ['game', 'game ♪'], ['kitty', 'kitty'], ['diary', 'secret diary']];
   const T = { font: 'Galmuri11', weight: 400, color: '#6F676D', ls: -0.06 };
@@ -83,7 +104,8 @@
       { group: C, key: 'cap', type: 'color', label: '사진 이름', default: '#6F676D' },
     ],
     render: ({ body, credit, creditPos, f, esc }) => {
-      const tag = (n) => (f[n].trim() ? `<div class="lc-tag" style="color:var(--f-${n}c)">${esc(withDays(f[n], f[n + 'date']))}</div>` : '');
+      const soft = (t) => (t ? `<span class="lc-soft">${esc(t)}<canvas></canvas></span>` : '');
+      const tag = (n) => (f[n].trim() ? `<div class="lc-tag" style="color:var(--f-${n}c)">${soft(withDays(f[n], f[n + 'date']))}</div>` : '');
       return `
       ${f.dots ? '<div class="lc-dots"></div>' : ''}
       ${f.edge ? '<div class="lc-edge top"></div><div class="lc-edge bottom"></div>' : ''}
@@ -100,10 +122,10 @@
             ${creditPos === 'bottom' && credit ? `<div class="lc-foot">${credit}</div>` : ''}
           </div>
           <div class="lc-icons">${items.map(([k], i) => `
-            ${i ? `<div class="lc-gap">${i === 1 ? esc(f.sep) : ''}</div>` : ''}
+            ${i ? `<div class="lc-gap">${i === 1 ? soft(f.sep) : ''}</div>` : ''}
             <div class="lc-item">
               <div class="lc-pic ${f.burn ? 'clear' : ''}" style="background-image:${f.burn ? '' : 'linear-gradient(rgba(246,212,224,.1),rgba(246,212,224,.1)),'}var(--f-${k})"></div>
-              <div class="lc-cap">${esc(f[k + 'T'])}</div>
+              <div class="lc-cap">${soft(f[k + 'T'])}</div>
             </div>`).join('')}
           </div>
         </div>
@@ -113,6 +135,8 @@
     after: (card) => {
       const cs = getComputedStyle(card);
       drawFrame(card.querySelector('.lc-frame'), cs.getPropertyValue('--f-frame'), cs.getPropertyValue('--f-dash'));
+      const u = parseFloat(cs.getPropertyValue('--u')) || 1;
+      card.querySelectorAll('.lc-soft').forEach((n) => softText(n, SOFT / u));
     },
   });
 })();

@@ -65,7 +65,15 @@
       const raw = localStorage.getItem(STORE_KEY);
       if (!raw) return null;
       const s = JSON.parse(raw);
-      return deepMerge(baseState(), s);
+      const st = deepMerge(baseState(), s);
+      // 없어진 디자인으로 저장된 작업이면 글은 그대로 두고 첫 디자인으로 옮김
+      if (!window.DESIGNS.some((d) => d.id === st.design)) {
+        const d = window.DESIGNS[0];
+        st.design = d.id;
+        applyPreset(st, d);
+        if (st.looks[d.id]) deepMerge(st, st.looks[d.id]);
+      }
+      return st;
     } catch (e) { return null; }
   }
   function deepMerge(base, over) {
