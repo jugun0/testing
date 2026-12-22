@@ -17,4 +17,10 @@ window.FONTS = [
   { name: '개구', family: 'Gaegu', weights: [300, 400, 700] },
   { name: '오르빗', family: 'Orbit', weights: [400] },
   { name: 'Cormorant (영문)', family: '"Cormorant Garamond"', weights: [300, 400, 500, 600, 700] },
+  // 새 서체는 항상 맨 아래에 추가하세요 (저장된 작업이 순서를 기억해요). top: true 면 목록 위쪽에 보여요.
+  { name: '갈무리11', family: 'Galmuri11', weights: [400, 700], top: true },
+  { name: '갈무리11 좁은체', family: '"Galmuri11 Condensed"', weights: [400], top: true },
+  { name: '갈무리14', family: 'Galmuri14', weights: [400], top: true },
+  { name: '갈무리9', family: 'Galmuri9', weights: [400], top: true },
+  { name: '갈무리7', family: 'Galmuri7', weights: [400], top: true },
 ];

@@ -13,7 +13,7 @@
 
   const RATIOS = [
     { v: '1:1', l: '1:1' }, { v: '4:5', l: '4:5' }, { v: '3:4', l: '3:4' },
-    { v: '9:16', l: '9:16' }, { v: '16:9', l: '16:9' }, { v: '3:2', l: '3:2' }, { v: 'auto', l: '자동' },
+    { v: '9:16', l: '9:16' }, { v: '4:3', l: '4:3' }, { v: '16:9', l: '16:9' }, { v: '3:2', l: '3:2' }, { v: 'auto', l: '자동' },
   ];
   const SWATCHES = ['#26262C', '#55555E', '#8C8C96', '#C9C9D1', '#FFFFFF', '#F5F5F7', '#FBF0F3', '#F6D5DE',
     '#EFA9BC', '#E07A97', '#B4566F', '#8E9BC4', '#9DB39A', '#E9C27F'];
@@ -23,8 +23,8 @@
 
   const sampleBody = '<div>빛은 늘 조금 늦게 도착한다.</div><div>그래서 우리는 <b>지나간 것들</b>로</div><div>오늘을 밝히며 산다.</div>';
 
-  const defaults = () => ({
-    design: 'profile',
+  const baseState = () => ({
+    design: 'lace',
     ratio: '4:5',
     body: sampleBody,
     title: '작품명',
@@ -38,10 +38,24 @@
     layout: { padOut: 56, padIn: 44, gap: 40, v: 'center' },
     bg: { color: '#FFFFFF', image: null, fit: 'cover', ov: 0 },
     fields: {},
+    looks: {}, // 전용 프리셋이 있는 디자인을 오갈 때 서체·비율·여백을 따로 기억
     scale: 2,
   });
+  /** 디자인의 preset 을 상태에 덮어씁니다. 서체는 family 이름으로 적습니다. */
+  function applyPreset(s, d) {
+    if (d.bg) s.bg.color = d.bg;
+    if (!d.preset) return s;
+    const p = JSON.parse(JSON.stringify(d.preset));
+    for (const t in p.type || {}) {
+      if (typeof p.type[t].font !== 'string') continue;
+      p.type[t].font = Math.max(0, window.FONTS.findIndex((f) => f.family === p.type[t].font));
+    }
+    return deepMerge(s, p);
+  }
+  const defaults = () => { const s = baseState(); return applyPreset(s, getDesign(s.design)); };
 
   /* ── 상태 ─────────────────────────────── */
+  const getDesign = (id) => window.DESIGNS.find((d) => d.id === id) || window.DESIGNS[0];
   let state = load() || defaults();
   let typeTarget = 'body';
   const customFonts = []; // 업로드한 서체 (새로고침하면 사라짐)
@@ -51,7 +65,7 @@
       const raw = localStorage.getItem(STORE_KEY);
       if (!raw) return null;
       const s = JSON.parse(raw);
-      return deepMerge(defaults(), s);
+      return deepMerge(baseState(), s);
     } catch (e) { return null; }
   }
   function deepMerge(base, over) {
@@ -101,7 +115,6 @@
   }
   const allFonts = () => [...window.FONTS, ...customFonts];
   const fontOf = (i) => allFonts()[i] || window.FONTS[0];
-  const getDesign = (id) => window.DESIGNS.find((d) => d.id === id) || window.DESIGNS[0];
   function designFields(d) {
     const cur = state.fields[d.id] || (state.fields[d.id] = {});
     for (const f of d.fields || []) if (!(f.key in cur)) cur[f.key] = f.default ?? (f.type === 'image' ? null : '');
@@ -208,8 +221,12 @@
     set('--bg-ov', overlayCSS(s.bg.ov));
     const f = {};
     for (const fd of d.fields || []) {
-      const v = fv[fd.key] ?? fd.default ?? '';
-      if (fd.type === 'image') { f[fd.key] = !!v; if (v) set(`--f-${fd.key}`, `url("${v}")`); }
+      let v = fv[fd.key] ?? fd.default ?? '';
+      if (fd.type === 'image') {
+        f[fd.key] = !!v;
+        if (v && fd.burn && (fv.burn ?? false)) v = burned(v);
+        if (v) set(`--f-${fd.key}`, `url("${new URL(v, document.baseURI).href}")`);
+      }
       else if (fd.type === 'color') { f[fd.key] = v; set(`--f-${fd.key}`, v); }
       else f[fd.key] = v;
     }
@@ -217,6 +234,60 @@
     card.innerHTML = `<div class="card-bg"></div><div class="card-ov"></div><div class="card-inner">${d.render({
       body, credit: creditHTML(s), creditPos: s.credit.pos, f, esc, shape: card.dataset.shape,
     })}</div>`;
+    growCanvas(card, d, w, h);
+    if (d.after) d.after(card, f);
+  }
+
+  /** 글이 넘치면 비율을 지킨 채 캔버스 자체를 키웁니다. (화면·저장 크기는 그대로라 전체가 조금 작아져 보임)
+   *  카드가 문서에 붙어 있어야 높이를 잴 수 있어요. */
+  function growCanvas(card, d, w, h) {
+    if (!h) return;
+    const size = (k) => { const nw = Math.round((w * k) / 4) * 4; return [nw, Math.round((nw * h) / w)]; };
+    const overflows = (k) => {
+      const [nw, nh] = size(k);
+      card.style.width = nw + 'px';
+      card.style.height = 'auto';
+      card.style.setProperty('--card-h', nh + 'px');
+      card.style.setProperty('--u', Math.max(1, k ** 0.6).toFixed(3));
+      return card.offsetHeight > nh;
+    };
+    let hi = d.minK || 1;
+    if (overflows(hi)) {
+      let lo = hi;
+      do { lo = hi; hi *= 1.4; } while (hi < 12 && overflows(hi));
+      for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2; if (overflows(mid)) lo = mid; else hi = mid; }
+    }
+    overflows(hi); // --u(장식 배율) 등을 최종 크기로 맞춤
+    const [nw, nh] = size(hi);
+    card.style.width = nw + 'px';
+    card.style.height = nh + 'px';
+    card.style.setProperty('--card-h', nh + 'px');
+  }
+
+  /** 선형 번: 흰 부분을 투명하게 바꿔 배경에 스며들게 합니다 (저장 라이브러리가 blend-mode 를 못 그려서 미리 계산) */
+  const burnCache = new Map();
+  function burned(src) {
+    if (burnCache.has(src)) return burnCache.get(src);
+    burnCache.set(src, src);
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+      const id = x.getImageData(0, 0, c.width, c.height), p = id.data;
+      for (let i = 0; i < p.length; i += 4) {
+        const a = 255 - Math.min(p[i], p[i + 1], p[i + 2]);
+        if (a < 6) { p[i + 3] = 0; continue; }
+        for (let j = 0; j < 3; j++) p[i + j] = 255 - ((255 - p[i + j]) * 255) / a;
+        p[i + 3] = (a * p[i + 3]) / 255;
+      }
+      x.putImageData(id, 0, 0);
+      burnCache.set(src, c.toDataURL('image/png'));
+      render();
+    };
+    img.src = src;
+    return src;
   }
 
   /* ── 미리보기 ─────────────────────────── */
@@ -240,7 +311,8 @@
     stage.style.transform = `scale(${s})`;
     stageWrap.style.width = cw * s + 'px';
     stageWrap.style.height = ch * s + 'px';
-    $('#previewMeta').textContent = `${cw * state.scale} × ${Math.round(ch * state.scale)}px`;
+    const out = cardSize(state.ratio).w * state.scale;
+    $('#previewMeta').textContent = `${out} × ${Math.round((ch * out) / cw)}px`;
   }
   new ResizeObserver(fit).observe(preview);
   new ResizeObserver(fit).observe(card);
@@ -269,6 +341,7 @@
   $$('.tab').forEach((t) => t.addEventListener('click', () => {
     $$('.tab').forEach((x) => x.setAttribute('aria-selected', x === t));
     $$('.pane').forEach((p) => p.classList.toggle('on', p.dataset.pane === t.dataset.tab));
+    if (t.dataset.tab === 'design') paintThumbs();
     const tabs = $('.tabs');
     const top = tabs.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(tabs).top);
     if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
@@ -338,7 +411,7 @@
     sync(); syncers.push(sync);
     return i;
   }
-  function imagePicker(get, set, label = '사진 선택') {
+  function imagePicker(get, set, label = '사진 선택', def = null) {
     const thumb = el('div', { class: 'upload-thumb', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>' });
     const file = el('input', { type: 'file', accept: 'image/*' });
     file.addEventListener('change', async () => {
@@ -346,15 +419,22 @@
       try { set(await readImage(f)); sync(); render(); } catch (e) { toast('이미지를 불러오지 못했어요'); }
       file.value = '';
     });
-    const del = el('button', { class: 'btn-sm', type: 'button', onclick: () => { set(null); sync(); render(); } }, '삭제');
+    const del = el('button', { class: 'btn-sm', type: 'button', onclick: () => { set(def); sync(); render(); } }, def ? '원래대로' : '삭제');
     const sync = () => {
       const v = get();
       thumb.style.backgroundImage = v ? `url("${v}")` : '';
       thumb.classList.toggle('has', !!v);
-      del.hidden = !v;
+      del.hidden = !v || v === def;
     };
     sync(); syncers.push(sync);
     return el('div', { class: 'upload' }, thumb, el('div', { class: 'upload-actions' }, el('label', { class: 'btn-sm pink' }, label, file), del));
+  }
+  function toggle(label, get, set) {
+    const i = el('input', { type: 'checkbox' });
+    i.addEventListener('change', () => { set(i.checked); render(); });
+    const sync = () => { i.checked = !!get(); };
+    sync(); syncers.push(sync);
+    return el('label', { class: 'toggle-row field' }, el('span', {}, label), i, el('span', { class: 'switch' }));
   }
   async function readImage(file, max = 2000) {
     const url = URL.createObjectURL(file);
@@ -369,11 +449,11 @@
   }
 
   /* ── 디자인 탭 ─────────────────────────── */
-  const sampleState = () => {
-    const s = defaults();
-    s.ratio = '4:5';
+  const sampleState = (d) => {
+    const s = applyPreset(baseState(), d);
+    s.design = d.id;
     s.body = '<div>빛은 늘 조금 늦게 도착한다.</div><div>그래서 우리는 지나간 것들로</div><div>오늘을 밝히며 산다.</div>';
-    s.type.body.size = 44;
+    if (!d.preset) s.type.body.size = 44;
     return s;
   };
   function buildDesignGrid() {
@@ -382,26 +462,41 @@
     for (const d of window.DESIGNS) {
       const thumb = el('div', { class: 'dthumb' });
       const mini = el('div', { class: 'card' });
-      const s = sampleState(); s.design = d.id; s.bg.color = d.bg || '#fff';
       thumb.append(mini);
-      paint(mini, s);
-      const btn = el('button', { class: 'dcard', type: 'button', onclick: () => selectDesign(d.id) },
+      const btn = el('button', { class: 'dcard' + (d.wide ? ' wide' : ''), type: 'button', onclick: () => selectDesign(d.id) },
         thumb,
         el('div', { class: 'dname' }, d.name, el('span', { class: 'dcheck', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>' })),
         el('div', { class: 'ddesc' }, d.desc || ''));
       btn.dataset.id = d.id;
       grid.append(btn);
-      requestAnimationFrame(() => { mini.style.transform = `scale(${thumb.clientWidth / W})`; });
     }
-    new ResizeObserver(() => $$('.dthumb', grid).forEach((t) => { t.firstChild.style.transform = `scale(${t.clientWidth / W})`; })).observe(grid);
+    paintThumbs();
+    new ResizeObserver(scaleThumbs).observe(grid);
     syncDesignGrid();
+  }
+  function paintThumbs() {
+    if (!$('#designGrid').offsetWidth) return; // 숨겨진 탭에선 크기를 잴 수 없음
+    $$('.dcard').forEach((b) => { const d = getDesign(b.dataset.id); paint($('.card', b), sampleState(d)); });
+    scaleThumbs();
+  }
+  function scaleThumbs() {
+    $$('.dthumb').forEach((t) => { const c = t.firstChild; c.style.transform = `scale(${t.clientWidth / (c.offsetWidth || W)})`; });
   }
   function syncDesignGrid() { $$('.dcard').forEach((b) => b.classList.toggle('on', b.dataset.id === state.design)); }
   function selectDesign(id) {
     if (state.design === id) return;
-    state.design = id;
     const d = getDesign(id);
-    if (d.bg && !state.bg.image) state.bg.color = d.bg;
+    const key = (x) => (x.preset ? x.id : 'common');
+    const from = key(getDesign(state.design)), to = key(d);
+    if (from !== to) {
+      const pick = (s) => JSON.parse(JSON.stringify({ type: s.type, ratio: s.ratio, layout: s.layout }));
+      state.looks[from] = pick(state);
+      // 컨트롤들이 state 안의 객체를 참조하므로 새 객체로 바꾸지 않고 값만 덮어씀
+      deepMerge(state, state.looks[to] ? JSON.parse(JSON.stringify(state.looks[to])) : pick(applyPreset(baseState(), d)));
+    }
+    state.design = id;
+    if (d.bg) state.bg.color = d.bg;
+    rebuildType();
     syncDesignGrid();
     buildDesignFields();
     syncAll();
@@ -415,14 +510,22 @@
     const vals = designFields(d);
     if (!d.fields || !d.fields.length) return;
     box.append(el('div', { class: 'group-head' }, `${d.name} 설정`));
+    const groups = {};
     for (const fd of d.fields) {
+      let into = box;
+      if (fd.group) {
+        if (!groups[fd.group]) { groups[fd.group] = el('details', { class: 'fold' }, el('summary', {}, fd.group)); box.append(groups[fd.group]); }
+        into = groups[fd.group];
+      }
       const get = () => vals[fd.key];
       const set = (v) => { vals[fd.key] = v; };
       let ctl;
-      if (fd.type === 'image') ctl = imagePicker(get, set);
+      if (fd.type === 'image') ctl = imagePicker(get, set, '사진 선택', fd.default || null);
       else if (fd.type === 'color') ctl = colorPicker(get, set);
+      else if (fd.type === 'toggle') { into.append(toggle(fd.label, get, set)); continue; }
       else ctl = textInput(get, set, fd.default || '');
-      box.append(field(fd.label, ctl));
+      if (fd.type === 'date') ctl.type = 'date';
+      into.append(field(fd.label, ctl));
     }
   }
 
@@ -530,7 +633,9 @@
 
     // 서체 선택 (각 서체 모양으로 미리보기)
     const sel = el('select', { class: 'select' });
-    allFonts().forEach((f, i) => sel.append(el('option', { value: i, style: `font-family:${f.family}` }, f.name)));
+    const listed = allFonts().map((f, i) => [f, i]);
+    listed.sort((a, b) => !!(b[0].top || b[0].custom) - !!(a[0].top || a[0].custom));
+    listed.forEach(([f, i]) => sel.append(el('option', { value: i, style: `font-family:${f.family}` }, f.name)));
     sel.value = ty.font;
     sel.style.fontFamily = fontOf(ty.font).family;
     sel.addEventListener('change', () => {
@@ -629,18 +734,25 @@
     lastBlob = null;
     try {
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
-      const cw = cardSize(state.ratio).w;
-      const host = el('div', { style: 'position:fixed;left:-30000px;top:0;width:' + cw + 'px;pointer-events:none;' });
+      const host = el('div', { style: 'position:fixed;left:-30000px;top:0;pointer-events:none;' });
       const clone = el('div', { class: 'card' });
       host.append(clone);
       document.body.append(host);
       paint(clone, state);
+      const cw = clone.offsetWidth; // 글이 길면 기준보다 커져 있음
+      const outW = cardSize(state.ratio).w * state.scale;
       await Promise.all($$('img', clone).map((i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))));
-      const canvas = await html2canvas(clone, {
-        scale: state.scale, backgroundColor: null, useCORS: true, logging: false,
-        width: cw, height: clone.offsetHeight, windowWidth: cw,
+      const ch = clone.offsetHeight;
+      const drawn = await html2canvas(clone, {
+        scale: (outW / cw) * (1 + 1e-9), backgroundColor: null, useCORS: true, logging: false,
+        width: cw, height: ch, windowWidth: cw,
       });
       host.remove();
+      // 반올림 오차 없이 정확한 픽셀 크기로
+      const canvas = document.createElement('canvas');
+      canvas.width = outW;
+      canvas.height = cardSize(state.ratio).h ? cardSize(state.ratio).h * state.scale : drawn.height;
+      canvas.getContext('2d').drawImage(drawn, 0, 0, canvas.width, canvas.height);
       lastBlob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
       const img = el('img', { src: URL.createObjectURL(lastBlob), alt: '발췌 이미지' });
       box.innerHTML = ''; box.append(img);
@@ -693,5 +805,6 @@
   buildDesignGrid();
   buildDesignFields();
   render();
-  if (document.fonts) document.fonts.ready.then(fit);
+  // 서체가 늦게 도착하면 글 높이가 달라지므로 다시 맞춤
+  if (document.fonts) document.fonts.addEventListener('loadingdone', () => { render(); paintThumbs(); });
 })();

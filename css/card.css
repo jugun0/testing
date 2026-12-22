@@ -1,6 +1,7 @@
 /* ── 발췌 카드 공통 (기준 너비 1080px, 미리보기에선 축소해서 보여줌) ── */
 .card {
   position: relative;
+  --u: 1; /* 글이 길어 캔버스가 커질 때의 장식 배율 */
   width: 1080px;
   flex: none;
   overflow: hidden;
