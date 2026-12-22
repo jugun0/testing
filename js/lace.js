@@ -99,6 +99,7 @@
       ]),
       { group: P, key: 'sep', type: 'text', label: '사진 1과 2 사이 기호', default: ':' },
       { group: C, key: 'dots', type: 'toggle', label: '도트 무늬', default: true },
+      { group: C, key: 'doll', type: 'toggle', label: '인형', default: true },
       { group: C, key: 'edge', type: 'toggle', label: '위아래 레이스', default: true },
       { group: C, key: 'frame', type: 'color', label: '물결 테두리', default: '#E8DEE3' },
       { group: C, key: 'dash', type: 'color', label: '점선', default: '#F7D2E2' },
@@ -121,6 +122,7 @@
         </div>
           <div class="lc-box">
             <canvas class="lc-frame"></canvas>
+            ${f.doll ? '<div class="lc-doll"></div>' : ''}
             <div class="lc-text">${body}${creditPos === 'after' ? credit : ''}</div>
             ${creditPos === 'bottom' && credit ? `<div class="lc-foot">${credit}</div>` : ''}
           </div>
