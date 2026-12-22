@@ -63,7 +63,7 @@
     for (const [c, w] of chars) { x.fillText(c, at, H / 2); at += w; }
   }
 
-  /** sweetheart 세 칸 장식: 누끼 이미지를 고른 색으로 물들이고 칸 안을 희게 채움 */
+  /** sweetheart 세 칸 장식: 누끼 이미지를 고른 색으로 물들임. 칸 안은 투명해서 배경 도트가 그대로 비침 (선형 번) */
   const sweet = new Image();
   sweet.onload = () => window.dispatchEvent(new Event('design-asset'));
   sweet.src = 'assets/lace/sweetheart.png';
@@ -75,14 +75,6 @@
     x.globalCompositeOperation = 'source-in';
     x.fillStyle = color;
     x.fillRect(0, 0, W, H);
-    x.globalCompositeOperation = 'destination-over';
-    x.fillStyle = 'rgba(255,255,255,.85)';
-    for (const [l, r] of [[0.006, 0.329], [0.336, 0.664], [0.671, 0.993]]) {
-      const a = l * W, b = 0.022 * H, c = r * W, d = 0.965 * H, q = 0.06 * H;
-      x.beginPath(); x.moveTo(a + q, b);
-      x.arcTo(c, b, c, d, q); x.arcTo(c, d, a, d, q); x.arcTo(a, d, a, b, q); x.arcTo(a, b, c, b, q);
-      x.fill();
-    }
   }
 
   const D = '디데이', P = '아이콘 사진', C = '꾸밈 · 색';

@@ -26,7 +26,7 @@
 /* 글이 길어져 칸이 커지면(--u > 1) 디데이를 칸 윗선보다 살짝 아래로 */
 .card[data-shape="landscape"] .lc-side { padding-top: min(72px, calc((var(--u) - 1) * 420px)); }
 .lc-tag { display: flex; align-items: center; justify-content: center; white-space: nowrap; background: 0 0 / 100% 100% no-repeat; }
-.lc-sweet { display: block; flex: none; width: calc(238px * var(--u)); height: calc(81.5px * var(--u)); }
+.lc-sweet { display: block; flex: none; width: calc(204px * var(--u)); height: calc(69.9px * var(--u)); opacity: .8; }
 .lc-tag { width: calc(214px * var(--u)); height: calc(57px * var(--u)); margin-top: calc(24px * var(--u)); background-image: url("../assets/lace/tag.png"); font-size: calc(18px * var(--u)); }
 .lc-ribbon { width: calc(138px * var(--u)); height: calc(281px * var(--u)); margin-top: auto; margin-bottom: min(0px, calc((var(--u) - 1) * 200px - 44px)); background: url("../assets/lace/ribbon.png") 0 0 / 100% 100% no-repeat; }
 .lc-tags { margin-bottom: calc(48px * var(--u)); }
