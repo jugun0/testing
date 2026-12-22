@@ -39,6 +39,8 @@
     bg: { color: '#FFFFFF', image: null, fit: 'cover', ov: 0 },
     fields: {},
     looks: {}, // 전용 프리셋이 있는 디자인을 오갈 때 서체·비율·여백을 따로 기억
+    creditSplit: false, // 작품명·작가명 서체를 따로 조절할지
+    v: 2, // 저장 형식 버전
     scale: 2,
   });
   /** 디자인의 preset 을 상태에 덮어씁니다. 서체는 family 이름으로 적습니다. */
@@ -66,6 +68,12 @@
       if (!raw) return null;
       const s = JSON.parse(raw);
       const st = deepMerge(baseState(), s);
+      // v1: 디데이 날짜 기본값이 없던 때의 빈 날짜를 지워서 새 기본값이 들어가게 함 (문구를 바꾼 경우는 그대로 둠)
+      const lf = !s.v && st.fields.lace;
+      if (lf) for (const k of ['d1', 'd2']) {
+        const def = getDesign('lace').fields.find((f) => f.key === k).default;
+        if (!lf[k + 'date'] && lf[k] === def) delete lf[k + 'date'];
+      }
       // 없어진 디자인으로 저장된 작업이면 글은 그대로 두고 첫 디자인으로 옮김
       if (!window.DESIGNS.some((d) => d.id === st.design)) {
         const d = window.DESIGNS[0];
@@ -632,13 +640,26 @@
   }
 
   /* ── 서체 탭 ─────────────────────────── */
-  const TARGETS = [{ v: 'body', l: '본문' }, { v: 'title', l: '작품명' }, { v: 'author', l: '작가명' }];
+  const TARGETS = [{ v: 'body', l: '본문' }, { v: 'credit', l: '작품명 · 작가명' }];
+  let creditTarget = 'title'; // 따로 조절할 때 고른 쪽
+  // 작품명·작가명을 한 번에: 값은 작품명에서 읽고, 바꾸면 둘 다 바뀜
+  const bothType = new Proxy({}, {
+    get: (_, k) => state.type.title[k],
+    set: (_, k, v) => { state.type.title[k] = v; state.type.author[k] = v; return true; },
+  });
+  const typeKey = () => (typeTarget === 'body' ? 'body' : state.creditSplit ? creditTarget : 'both');
+  const curType = () => (typeKey() === 'both' ? bothType : state.type[typeKey()]);
   function buildType() {
     const g = $('#typeGroup');
     const startLen = syncers.length;
     g.innerHTML = '';
     g.append(chips(TARGETS, () => typeTarget, (v) => { typeTarget = v; queueMicrotask(rebuildType); }, 'seg target'));
-    const ty = state.type[typeTarget];
+    if (typeTarget === 'credit') {
+      g.append(toggle('작품명과 작가명 따로 조절', () => state.creditSplit, (v) => { state.creditSplit = v; queueMicrotask(rebuildType); }));
+      if (state.creditSplit) g.append(chips([{ v: 'title', l: '작품명' }, { v: 'author', l: '작가명' }], () => creditTarget, (v) => { creditTarget = v; queueMicrotask(rebuildType); }, 'seg target'));
+    }
+    const key = typeKey();
+    const ty = curType();
 
     // 서체 선택 (각 서체 모양으로 미리보기)
     const sel = el('select', { class: 'select' });
@@ -661,14 +682,14 @@
     g.append(field('색상', colorPicker(() => ty.color, (v) => { ty.color = v; })));
     g.append(field('크기 (px)', slider({ min: 10, max: 140, step: 1, get: () => ty.size, set: (v) => { ty.size = v; } })));
     g.append(field('자간 (em)', slider({ min: -0.15, max: 0.5, step: 0.005, get: () => ty.ls, set: (v) => { ty.ls = Math.round(v * 1000) / 1000; } })));
-    const isCreditInline = typeTarget !== 'body' && state.credit.layout === 'inline';
-    if (!(typeTarget === 'author' && isCreditInline)) {
+    const isCreditInline = key !== 'body' && state.credit.layout === 'inline';
+    if (!(key === 'author' && isCreditInline)) {
       g.append(field('행간', slider({ min: 0.8, max: 3, step: 0.05, get: () => ty.lh, set: (v) => { ty.lh = Math.round(v * 100) / 100; } })));
       const aligns = [{ v: 'left', l: '왼쪽' }, { v: 'center', l: '가운데' }, { v: 'right', l: '오른쪽' }];
       if (typeTarget === 'body') aligns.push({ v: 'justify', l: '양쪽' });
-      g.append(field(typeTarget === 'title' && isCreditInline ? '출처 정렬' : '정렬', chips(aligns, () => ty.align, (v) => { ty.align = v; }, 'seg')));
+      g.append(field(key === 'title' && isCreditInline ? '출처 정렬' : '정렬', chips(aligns, () => ty.align, (v) => { ty.align = v; }, 'seg')));
     }
-    if (isCreditInline) {
+    if (isCreditInline && key !== 'both') {
       g.append(el('p', { class: 'note' }, '출처가 ‘한 줄’ 배치일 때는 작품명의 정렬·행간이 출처 전체에 적용돼요. ‘글’ 탭에서 ‘두 줄’로 바꾸면 각각 따로 조정할 수 있어요.'));
     }
     g.append(el('div', { class: 'field', style: 'margin-top:14px' },
@@ -695,8 +716,8 @@
         await face.load();
         document.fonts.add(face);
         customFonts.push({ name: '★ ' + f.name.replace(/\.[^.]+$/, ''), family: `"${name}"`, weights: [400] , custom: true });
-        state.type[typeTarget].font = allFonts().length - 1;
-        state.type[typeTarget].weight = 400;
+        curType().font = allFonts().length - 1;
+        curType().weight = 400;
         rebuildType(); render();
         toast('서체를 추가했어요');
       } catch (e) { toast('서체 파일을 읽지 못했어요'); }
@@ -801,6 +822,14 @@
     state = defaults();
     try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
     location.reload();
+  });
+
+  // 자정이 지난 뒤 다시 열면 디데이 숫자를 새로 계산
+  let day = new Date().toDateString();
+  document.addEventListener('visibilitychange', () => {
+    const now = new Date().toDateString();
+    if (document.hidden || now === day) return;
+    day = now; render(); paintThumbs();
   });
 
   /* ── 시작 ─────────────────────────── */

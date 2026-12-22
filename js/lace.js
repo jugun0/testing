@@ -86,10 +86,10 @@
       { group: D, key: 'plate', type: 'text', label: '리본 문구', default: 'D+day' },
       { group: D, key: 'plateC', type: 'color', label: '리본 글자색', default: '#CF98C4' },
       { group: D, key: 'd1', type: 'text', label: '첫 번째 디데이', default: '세현 ♥ + 289' },
-      { group: D, key: 'd1date', type: 'date', label: '시작한 날 (넣으면 숫자를 자동으로 세요)' },
+      { group: D, key: 'd1date', type: 'date', label: '시작한 날 (1일째, 숫자는 매일 자동으로 바뀌어요)', default: '2026-03-09' },
       { group: D, key: 'd1c', type: 'color', label: '글자색', default: '#8CCBB5' },
       { group: D, key: 'd2', type: 'text', label: '두 번째 디데이', default: '한결 ♥ + 174' },
-      { group: D, key: 'd2date', type: 'date', label: '시작한 날 (넣으면 숫자를 자동으로 세요)' },
+      { group: D, key: 'd2date', type: 'date', label: '시작한 날 (1일째, 숫자는 매일 자동으로 바뀌어요)', default: '2026-07-02' },
       { group: D, key: 'd2c', type: 'color', label: '글자색', default: '#7B747A' },
       { group: P, key: 'burn', type: 'toggle', label: '사진 바탕 없애기 (도트가 비쳐 보여요)', default: false },
       ...items.flatMap(([k, cap], i) => [
