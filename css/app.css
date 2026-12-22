@@ -17,7 +17,6 @@
   --shadow: 0 1px 2px rgba(25, 25, 35, .04), 0 10px 30px rgba(25, 25, 35, .06);
   --topbar: 56px;
   --preview-h: 44svh;
-  --pixel: Galmuri11, "Pretendard Variable", sans-serif;
   --ui-font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 }
 * { box-sizing: border-box; }
@@ -364,12 +363,9 @@ body.compact { --preview-h: 26svh; }
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-/* 레이스 · 픽셀 테마 */
+/* 레이스 테마 */
 body { background: var(--bg) url("../assets/lace/dots.png") 0 0 / 511px 281px; }
 .preview { background: var(--bg) url("../assets/lace/lace-top.png") 0 0 / 420px auto repeat-x; padding-top: 34px; padding-bottom: 28px; }
-.brand, .tab, .group-head, .btn-primary, .dname, .sheet-title { font-family: var(--pixel); letter-spacing: -.05em; }
-.brand { font-weight: 400; font-size: 18px; }
-.tab { font-weight: 400; }
 .group { outline: 1.5px dashed #F7D2E2; outline-offset: -8px; padding: 24px 20px; }
 .group-head, .dname { font-weight: 700; }
 .btn-primary { background: #C96C87; font-weight: 700; }
@@ -381,7 +377,7 @@ button:focus-visible, summary:focus-visible, .toggle-row input:focus-visible + .
 .fold { border-top: 1px solid var(--line); }
 .fold summary { display: flex; justify-content: space-between; align-items: center; min-height: 48px; cursor: pointer; font-weight: 600; font-size: 14px; list-style: none; }
 .fold summary::-webkit-details-marker { display: none; }
-.fold summary::after { content: "+"; font-family: var(--pixel); color: var(--pink-ink); font-size: 18px; }
+.fold summary::after { content: "+"; color: var(--pink-ink); font-size: 18px; }
 .fold[open] summary::after { content: "−"; }
 .fold[open] { padding-bottom: 18px; }
 
