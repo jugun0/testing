@@ -224,7 +224,7 @@
       let v = fv[fd.key] ?? fd.default ?? '';
       if (fd.type === 'image') {
         f[fd.key] = !!v;
-        if (v && fd.burn && (fv.burn ?? false)) v = burned(v);
+        if (v && fd.burn) v = burned(v);
         if (v) set(`--f-${fd.key}`, `url("${new URL(v, document.baseURI).href}")`);
       }
       else if (fd.type === 'color') { f[fd.key] = v; set(`--f-${fd.key}`, v); }
@@ -285,6 +285,7 @@
       x.putImageData(id, 0, 0);
       burnCache.set(src, c.toDataURL('image/png'));
       render();
+      paintThumbs();
     };
     img.src = src;
     return src;

@@ -70,7 +70,7 @@
       { group: D, key: 'd2', type: 'text', label: '두 번째 디데이', default: '한결 ♥ + 174' },
       { group: D, key: 'd2date', type: 'date', label: '시작한 날 (넣으면 숫자를 자동으로 세요)' },
       { group: D, key: 'd2c', type: 'color', label: '글자색', default: '#7B747A' },
-      { group: P, key: 'burn', type: 'toggle', label: '흰 배경 지우기 (선형 번)', default: false },
+      { group: P, key: 'burn', type: 'toggle', label: '사진 바탕 없애기 (도트가 비쳐 보여요)', default: false },
       ...items.flatMap(([k, cap], i) => [
         { group: P, key: k, type: 'image', label: `사진 ${i + 1}`, default: `assets/lace/icon-${k}.jpg`, burn: true },
         { group: P, key: k + 'T', type: 'text', label: `사진 ${i + 1} 이름`, default: cap },
@@ -100,10 +100,10 @@
             ${creditPos === 'bottom' && credit ? `<div class="lc-foot">${credit}</div>` : ''}
           </div>
           <div class="lc-icons">${items.map(([k], i) => `
+            ${i ? `<div class="lc-gap">${i === 1 ? esc(f.sep) : ''}</div>` : ''}
             <div class="lc-item">
-              <div class="lc-pic" style="background-image:var(--f-${k})"></div>
+              <div class="lc-pic ${f.burn ? 'clear' : ''}" style="background-image:${f.burn ? '' : 'linear-gradient(rgba(246,212,224,.1),rgba(246,212,224,.1)),'}var(--f-${k})"></div>
               <div class="lc-cap">${esc(f[k + 'T'])}</div>
-              ${i === 0 && f.sep ? `<span class="lc-sep">${esc(f.sep)}</span>` : ''}
             </div>`).join('')}
           </div>
         </div>

@@ -65,7 +65,7 @@ defineDesign({
 ### 더 쓸 수 있는 옵션
 
 - 필드 종류: `text`, `color`, `image`, `date`, `toggle`. `group: '이름'`을 붙이면 접히는 묶음으로 정리돼요.
-- `image` 필드의 `default`에 기본 이미지 경로를 넣을 수 있어요. `burn: true`를 붙이고 `burn` 토글 필드를 두면 흰 배경을 지울 수 있어요(선형 번).
+- `image` 필드의 `default`에 기본 이미지 경로를 넣을 수 있어요. `burn: true`를 붙이면 흰 부분이 투명해져서 배경에 스며들어요(선형 번).
 - `preset: { ratio, type, layout }`: 그 디자인만의 기본 비율·서체·여백이에요. 서체는 `js/fonts.js`의 `family` 값으로 적어요.
 - `wide: true`: 디자인 목록에서 가로로 넓게 보여요.
 - `after(card, f)`: 칸 크기가 정해진 뒤 실행돼요. 테두리를 직접 그릴 때 써요.
