@@ -824,9 +824,6 @@
     location.reload();
   });
 
-  // 디자인이 쓰는 그림이 늦게 도착하면 다시 그림
-  window.addEventListener('design-asset', () => { render(); paintThumbs(); });
-
   // 자정이 지난 뒤 다시 열면 디데이 숫자를 새로 계산
   let day = new Date().toDateString();
   document.addEventListener('visibilitychange', () => {
