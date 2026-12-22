@@ -43,7 +43,8 @@
 
   /** 글씨를 낮은 해상도로 그린 뒤 늘려서 살짝 흐리게 보이게 함 (blur 필터는 사파리·저장 라이브러리에서 안 됨) */
   const SOFT = 0.95;      // 작을수록 더 흐림
-  const SOFT_ALPHA = 0.78; // 작을수록 더 연함
+  const SOFT_ALPHA = 0.78; // 작을수록 더 연함 (사진 이름)
+  const TAG_ALPHA = 0.55;  // 디데이 글씨
   function softText(node, res) {
     const cv = node.querySelector('canvas'), pad = 6;
     const W = node.offsetWidth + pad * 2, H = node.offsetHeight + pad * 2;
@@ -56,7 +57,7 @@
     x.font = `${cs.fontSize} ${cs.fontFamily}`;
     x.textBaseline = 'middle';
     x.fillStyle = getComputedStyle(node.parentNode).color;
-    x.globalAlpha = SOFT_ALPHA;
+    x.globalAlpha = node.closest('.lc-tag') ? TAG_ALPHA : SOFT_ALPHA;
     const chars = [...node.textContent].map((c) => [c, x.measureText(c).width + ls]);
     let at = (W - chars.reduce((n, c) => n + c[1], -ls)) / 2;
     for (const [c, w] of chars) { x.fillText(c, at, H / 2); at += w; }

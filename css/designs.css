@@ -7,7 +7,7 @@
   grid-template-columns: calc(262px * var(--u)) minmax(0, 1fr);
   column-gap: 40px;
   align-content: center;
-  padding: 6% 0;
+  padding: 6% 0 5.5%;
   font-family: Galmuri11, "Pretendard Variable", sans-serif;
   letter-spacing: -.06em;
   color: var(--f-cap);
@@ -24,14 +24,14 @@
 .lc-plate, .lc-tag { display: flex; align-items: center; justify-content: center; white-space: nowrap; background: 0 0 / 100% 100% no-repeat; }
 .lc-plate { width: calc(262px * var(--u)); height: calc(77px * var(--u)); background-image: url("../assets/lace/dday.png"); font-size: calc(23px * var(--u)); color: var(--f-plateC); }
 .lc-tag { width: calc(214px * var(--u)); height: calc(57px * var(--u)); margin-top: calc(24px * var(--u)); background-image: url("../assets/lace/tag.png"); font-size: calc(18px * var(--u)); }
-.lc-ribbon { width: calc(138px * var(--u)); height: calc(281px * var(--u)); margin-top: auto; background: url("../assets/lace/ribbon.png") 0 0 / 100% 100% no-repeat; }
+.lc-ribbon { width: calc(138px * var(--u)); height: calc(281px * var(--u)); margin-top: auto; margin-bottom: min(0px, calc((var(--u) - 1) * 60px - 20px)); background: url("../assets/lace/ribbon.png") 0 0 / 100% 100% no-repeat; }
 .lc-tags { margin-bottom: calc(48px * var(--u)); }
 .lc-box { position: relative; flex: 1 0 auto; min-height: 330px; display: flex; flex-direction: column; padding: calc(30px + var(--pad-in)); }
 .lc-frame { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .lc-text { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; justify-content: var(--v); gap: var(--gap); }
 .lc-foot { position: relative; padding-top: var(--gap); }
 /* 사진 4장은 칸 너비에 맞춰 양 끝까지 고르게 벌어짐 (사이의 .lc-gap 이 남는 폭을 나눠 가짐) */
-.lc-icons { display: flex; align-items: flex-end; margin-top: calc(52px * var(--u)); padding: 0 calc(22px * var(--u)); }
+.lc-icons { display: flex; align-items: flex-end; margin-top: calc(84px * var(--u)); padding: 0 calc(22px * var(--u)); }
 .lc-item { width: calc(152px * var(--u)); flex: none; text-align: center; }
 .lc-pic { width: calc(152px * var(--u)); height: calc(152px * var(--u)); border-radius: calc(14px * var(--u)); background: var(--bg-color) center / cover no-repeat; }
 .lc-pic.clear { background-color: transparent; }
@@ -44,7 +44,7 @@
 .card:not([data-shape="landscape"]) .lc-tags { display: flex; gap: 20px; margin: 0 0 0 28px; }
 .card:not([data-shape="landscape"]) .lc-tag { margin-top: 0; }
 .card:not([data-shape="landscape"]) .lc-ribbon { display: none; }
-.card:not([data-shape="landscape"]) .lc-icons { margin-top: 40px; }
+.card:not([data-shape="landscape"]) .lc-icons { margin-top: 56px; }
 /* 살짝 흐린 글씨: 글자는 자리만 잡고, 낮은 해상도의 캔버스에 그려 부드럽게 번지게 함 (js/lace.js softText) */
 .lc-soft { position: relative; display: inline-block; color: transparent; }
 .lc-soft canvas { position: absolute; }
