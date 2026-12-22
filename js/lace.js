@@ -8,7 +8,9 @@
     if (!m) return text;
     const now = new Date();
     const n = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(+m[1], m[2] - 1, +m[3])) / 864e5) + 1;
-    return /\d+\s*$/.test(text) ? text.replace(/\d+\s*$/, n) : `${text} ${n}`;
+    // 띄어쓰기나 + 뒤의 숫자만 날짜로 봄 (Ativan711 처럼 이름에 붙은 숫자는 그대로)
+    const num = /(^|[\s+])\d+\s*$/;
+    return num.test(text) ? text.replace(num, (_, a) => a + n) : `${text} + ${n}`;
   }
 
   /** 물결(픽셀) 테두리와 점선을 칸 크기에 딱 맞게 그림. 무늬가 중간에 잘리지 않도록 간격을 나눔 */
@@ -64,7 +66,7 @@
   }
 
   const D = '디데이', P = '아이콘 사진', C = '꾸밈 · 색';
-  const items = [['girls', 'Girls'], ['game', 'game ♪'], ['kitty', 'kitty'], ['diary', 'secret diary']];
+  const items = [['girls', 'Girls'], ['game', 'game'], ['kitty', 'kitty'], ['diary', 'secret diary']];
   const T = { font: 'Galmuri11', weight: 400, color: '#6F676D', ls: -0.06 };
 
   window.DESIGNS.unshift({
@@ -84,10 +86,10 @@
       layout: { padOut: 40, padIn: 34, gap: 26, v: 'center' },
     },
     fields: [
-      { group: D, key: 'd1', type: 'text', label: '첫 번째 디데이', default: '세현 ♥ + 289' },
+      { group: D, key: 'd1', type: 'text', label: '첫 번째 디데이', default: 'Shane + 289' },
       { group: D, key: 'd1date', type: 'date', label: '시작한 날 (1일째, 숫자는 매일 자동으로 바뀌어요)', default: '2026-03-09' },
       { group: D, key: 'd1c', type: 'color', label: '글자색', default: '#8CCBB5' },
-      { group: D, key: 'd2', type: 'text', label: '두 번째 디데이', default: '한결 ♥ + 174' },
+      { group: D, key: 'd2', type: 'text', label: '두 번째 디데이', default: 'Ativan711 + 174' },
       { group: D, key: 'd2date', type: 'date', label: '시작한 날 (1일째, 숫자는 매일 자동으로 바뀌어요)', default: '2026-07-02' },
       { group: D, key: 'd2c', type: 'color', label: '글자색', default: '#7B747A' },
       { group: P, key: 'burn', type: 'toggle', label: '사진 바탕 없애기 (도트가 비쳐 보여요)', default: false },

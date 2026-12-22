@@ -40,7 +40,7 @@
     fields: {},
     looks: {}, // 전용 프리셋이 있는 디자인을 오갈 때 서체·비율·여백을 따로 기억
     creditSplit: false, // 작품명·작가명 서체를 따로 조절할지
-    v: 2, // 저장 형식 버전
+    v: 3, // 저장 형식 버전
     scale: 2,
   });
   /** 디자인의 preset 을 상태에 덮어씁니다. 서체는 family 이름으로 적습니다. */
@@ -68,12 +68,17 @@
       if (!raw) return null;
       const s = JSON.parse(raw);
       const st = deepMerge(baseState(), s);
-      // v1: 디데이 날짜 기본값이 없던 때의 빈 날짜를 지워서 새 기본값이 들어가게 함 (문구를 바꾼 경우는 그대로 둠)
-      const lf = !s.v && st.fields.lace;
-      if (lf) for (const k of ['d1', 'd2']) {
-        const def = getDesign('lace').fields.find((f) => f.key === k).default;
-        if (!lf[k + 'date'] && lf[k] === def) delete lf[k + 'date'];
+      // 예전 기본 문구가 그대로 저장돼 있으면 지워서 새 기본값이 들어가게 함 (직접 바꾼 문구는 그대로 둠)
+      const lf = (s.v || 1) < 3 && st.fields.lace;
+      if (lf) {
+        const old = { d1: '세현 ♥ + 289', d2: '한결 ♥ + 174', gameT: 'game ♪' };
+        for (const k in old) {
+          if (lf[k] !== old[k]) continue;
+          delete lf[k];
+          if (!s.v && !lf[k + 'date']) delete lf[k + 'date']; // v1 은 날짜 기본값이 없었음
+        }
       }
+      st.v = 3;
       // 없어진 디자인으로 저장된 작업이면 글은 그대로 두고 첫 디자인으로 옮김
       if (!window.DESIGNS.some((d) => d.id === st.design)) {
         const d = window.DESIGNS[0];
