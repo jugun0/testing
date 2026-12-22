@@ -69,12 +69,13 @@
   const items = [['girls', 'Girls'], ['game', 'game'], ['kitty', 'kitty'], ['diary', 'secret diary']];
   const T = { font: 'Galmuri11', weight: 400, color: '#6F676D', ls: -0.06 };
 
-  window.DESIGNS.unshift({
-    id: 'lace',
-    name: '레이스 다이어리',
-    desc: '글이 길어지면 칸도 같이 커져요',
+  // 인형이 있는 버전과 없는 버전. base 가 같아서 문구·사진·색·서체 설정을 함께 씀
+  const version = (id, name, desc, doll) => ({
+    id,
+    base: 'lace',
+    name,
+    desc,
     bg: '#FEFAFB',
-    wide: true,
     minK: 0.93, // 글이 짧을 때 캔버스를 어디까지 줄일지 (작을수록 칸이 작고 장식이 큼)
     preset: {
       ratio: '4:3',
@@ -99,7 +100,6 @@
       ]),
       { group: P, key: 'sep', type: 'text', label: '사진 1과 2 사이 기호', default: ':' },
       { group: C, key: 'dots', type: 'toggle', label: '도트 무늬', default: true },
-      { group: C, key: 'doll', type: 'toggle', label: '인형', default: true },
       { group: C, key: 'edge', type: 'toggle', label: '위아래 레이스', default: true },
       { group: C, key: 'frame', type: 'color', label: '물결 테두리', default: '#E8DEE3' },
       { group: C, key: 'dash', type: 'color', label: '점선', default: '#F7D2E2' },
@@ -120,9 +120,9 @@
           ${days}
           <div class="lc-ribbon"></div>
         </div>
-          <div class="lc-box ${f.doll ? 'has-doll' : ''}">
+          <div class="lc-box ${doll ? 'has-doll' : ''}">
             <canvas class="lc-frame"></canvas>
-            ${f.doll ? '<div class="lc-doll"></div>' : ''}
+            ${doll ? '<div class="lc-doll"></div>' : ''}
             <div class="lc-text">${body}${creditPos === 'after' ? credit : ''}</div>
             ${creditPos === 'bottom' && credit ? `<div class="lc-foot">${credit}</div>` : ''}
           </div>
@@ -143,4 +143,9 @@
       card.querySelectorAll('.lc-soft').forEach((n) => softText(n, SOFT / u));
     },
   });
+
+  window.DESIGNS.unshift(
+    version('lace', '레이스 · 인형', '인형이 있는 버전', true),
+    version('lace-plain', '레이스 · 기본', '인형이 없는 버전', false),
+  );
 })();

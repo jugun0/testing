@@ -416,3 +416,11 @@ input:checked + .switch::after { transform: translateX(18px); }
   .sheet { border-radius: 24px; }
   .sheet-grip { display: none; }
 }
+
+/* 좁은 화면에서도 버튼·이름이 두 줄로 꺾이지 않게 */
+.topbar button, .brand, .dname { white-space: nowrap; }
+@media (max-width: 350px) {
+  .brand-mark { width: 36px; }
+  .brand { gap: 5px; font-size: 13px; }
+  .dname { font-size: 12.5px; letter-spacing: -.03em; }
+}

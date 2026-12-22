@@ -57,6 +57,7 @@
   const defaults = () => { const s = baseState(); return applyPreset(s, getDesign(s.design)); };
 
   /* ── 상태 ─────────────────────────────── */
+  const familyOf = (d) => d.base || d.id; // base 가 같은 디자인끼리는 설정을 함께 씀
   const getDesign = (id) => window.DESIGNS.find((d) => d.id === id) || window.DESIGNS[0];
   let state = load() || defaults();
   let typeTarget = 'body';
@@ -78,13 +79,18 @@
           if (!s.v && !lf[k + 'date']) delete lf[k + 'date']; // v1 은 날짜 기본값이 없었음
         }
       }
+      // 인형 스위치를 꺼뒀으면 인형 없는 버전으로 옮김
+      if (st.fields.lace && 'doll' in st.fields.lace) {
+        if (st.design === 'lace' && !st.fields.lace.doll) st.design = 'lace-plain';
+        delete st.fields.lace.doll;
+      }
       st.v = 3;
       // 없어진 디자인으로 저장된 작업이면 글은 그대로 두고 첫 디자인으로 옮김
       if (!window.DESIGNS.some((d) => d.id === st.design)) {
         const d = window.DESIGNS[0];
         st.design = d.id;
         applyPreset(st, d);
-        if (st.looks[d.id]) deepMerge(st, st.looks[d.id]);
+        if (st.looks[familyOf(d)]) deepMerge(st, st.looks[familyOf(d)]);
       }
       return st;
     } catch (e) { return null; }
@@ -137,7 +143,7 @@
   const allFonts = () => [...window.FONTS, ...customFonts];
   const fontOf = (i) => allFonts()[i] || window.FONTS[0];
   function designFields(d) {
-    const cur = state.fields[d.id] || (state.fields[d.id] = {});
+    const cur = state.fields[familyOf(d)] || (state.fields[familyOf(d)] = {});
     for (const f of d.fields || []) if (!(f.key in cur)) cur[f.key] = f.default ?? (f.type === 'image' ? null : '');
     return cur;
   }
@@ -211,7 +217,7 @@
   /** 카드 DOM 에 상태를 그립니다 (미리보기 · 썸네일 공용) */
   function paint(card, s) {
     const d = getDesign(s.design);
-    const fv = (s.fields && s.fields[d.id]) || {};
+    const fv = (s.fields && s.fields[familyOf(d)]) || {};
     const { w, h } = cardSize(s.ratio);
     card.className = `card design-${d.id}`;
     card.dataset.ratio = s.ratio;
@@ -482,7 +488,8 @@
     const grid = $('#designGrid');
     grid.innerHTML = '';
     for (const d of window.DESIGNS) {
-      const thumb = el('div', { class: 'dthumb' });
+      const ratio = d.preset && d.preset.ratio;
+      const thumb = el('div', { class: 'dthumb', style: ratio && ratio !== 'auto' ? `aspect-ratio:${ratio.replace(':', '/')}` : null });
       const mini = el('div', { class: 'card' });
       thumb.append(mini);
       const btn = el('button', { class: 'dcard' + (d.wide ? ' wide' : ''), type: 'button', onclick: () => selectDesign(d.id) },
@@ -507,9 +514,9 @@
   function syncDesignGrid() { $$('.dcard').forEach((b) => b.classList.toggle('on', b.dataset.id === state.design)); }
   function selectDesign(id) {
     if (state.design === id) return;
-    const d = getDesign(id);
-    const key = (x) => (x.preset ? x.id : 'common');
-    const from = key(getDesign(state.design)), to = key(d);
+    const d = getDesign(id), prev = getDesign(state.design);
+    const key = (x) => (x.preset ? familyOf(x) : 'common');
+    const from = key(prev), to = key(d);
     if (from !== to) {
       const pick = (s) => JSON.parse(JSON.stringify({ type: s.type, ratio: s.ratio, layout: s.layout }));
       state.looks[from] = pick(state);
@@ -517,7 +524,7 @@
       deepMerge(state, state.looks[to] ? JSON.parse(JSON.stringify(state.looks[to])) : pick(applyPreset(baseState(), d)));
     }
     state.design = id;
-    if (d.bg) state.bg.color = d.bg;
+    if (d.bg && familyOf(prev) !== familyOf(d)) state.bg.color = d.bg;
     rebuildType();
     syncDesignGrid();
     buildDesignFields();
