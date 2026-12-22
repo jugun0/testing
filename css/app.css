@@ -8,10 +8,10 @@
   --ink: #4A4348;
   --ink-2: #635A60;
   --muted: #8E8189;
-  --pink: #F4C7D3;
-  --pink-soft: #FCEEF2;
-  --pink-strong: #E2899F;
-  --pink-ink: #B3546E;
+  --pink: #F6DDE7;
+  --pink-soft: #FDF4F8;
+  --pink-strong: #EFCBDA;
+  --pink-ink: #835B6E;
   --radius: 18px;
   --radius-sm: 12px;
   --shadow: 0 1px 2px rgba(25, 25, 35, .04), 0 10px 30px rgba(25, 25, 35, .06);
@@ -258,7 +258,7 @@ body.compact { --preview-h: 26svh; }
 .ddesc { font-size: 12px; color: var(--muted); padding: 0 2px; margin-top: 2px; }
 .dcheck {
   width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--pink-strong); color: #fff; opacity: 0; transform: scale(.6); transition: .15s;
+  background: var(--pink-strong); color: var(--pink-ink); opacity: 0; transform: scale(.6); transition: .15s;
 }
 .dcheck svg { width: 12px; height: 12px; }
 .dcard.on .dcheck { opacity: 1; transform: none; }
@@ -311,7 +311,7 @@ body.compact { --preview-h: 26svh; }
 .rt-row .sw, .rt-row .sw-custom { width: 28px; height: 28px; }
 .sw.hl { border-radius: 8px; }
 .sw.none {
-  background: linear-gradient(135deg, transparent 46%, #E2899F 46%, #E2899F 54%, transparent 54%), #fff;
+  background: linear-gradient(135deg, transparent 46%, #DDB3C4 46%, #DDB3C4 54%, transparent 54%), #fff;
 }
 .editor {
   min-height: 170px; max-height: 46vh; overflow-y: auto;
@@ -327,7 +327,7 @@ body.compact { --preview-h: 26svh; }
 /* 모달 */
 .modal {
   position: fixed; inset: 0; z-index: 100;
-  background: rgba(30, 30, 38, .42);
+  background: rgba(226, 208, 218, .55);
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   display: flex; align-items: flex-end; justify-content: center;
   animation: fade .2s ease;
@@ -365,7 +365,7 @@ body.compact { --preview-h: 26svh; }
 
 /* 체크 · 도트 · 별 테마 (assets/ui) */
 :root {
-  --gingham-pink: linear-gradient(90deg, rgba(244, 190, 206, .22) 50%, transparent 50%) 0 0 / 14px 14px, linear-gradient(rgba(244, 190, 206, .22) 50%, transparent 50%) 0 0 / 14px 14px;
+  --gingham-pink: linear-gradient(90deg, rgba(243, 205, 221, .2) 50%, transparent 50%) 0 0 / 14px 14px, linear-gradient(rgba(243, 205, 221, .2) 50%, transparent 50%) 0 0 / 14px 14px;
 }
 body { background: var(--bg) url("../assets/ui/pinkdot.svg") 0 0 / 320px; }
 .topbar { background: url("../assets/ui/plaid.svg") 0 0 / 224px; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 1.5px dashed #E8DEE3; }
@@ -377,10 +377,10 @@ body { background: var(--bg) url("../assets/ui/pinkdot.svg") 0 0 / 320px; }
 .preview-meta { left: 12px; }
 .tabs { background: #fff; gap: 5px; }
 /* 묶음 제목은 체크 테이프처럼 */
-.group-head { background: var(--gingham-pink), #FFF9FB; margin: 0 -4px 16px; padding: 8px 12px; border-radius: 8px; }
+.group-head { background: var(--gingham-pink), #FFFBFD; margin: 0 -4px 16px; padding: 8px 12px; border-radius: 8px; }
 .group { outline: 1.5px dashed #F7D2E2; outline-offset: -8px; padding: 24px 20px; }
 .group-head, .dname { font-weight: 700; }
-.btn-primary { background: #FADCE5; color: #A04F68; font-weight: 600; box-shadow: inset 0 0 0 1px #F3C6D3; }
+.btn-primary, .btn-pink { background: linear-gradient(120deg, #FDEEF4, #F6EAF5); color: var(--pink-ink); font-weight: 600; box-shadow: inset 0 0 0 1px #F3DCE7; }
 .dcard.wide { grid-column: 1 / -1; }
 .dcard.wide .dthumb { aspect-ratio: 4 / 3; }
 button:focus-visible, summary:focus-visible, .toggle-row input:focus-visible + .switch { outline: 2px solid var(--pink-ink); outline-offset: 2px; }
