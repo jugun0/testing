@@ -120,7 +120,7 @@
           ${days}
           <div class="lc-ribbon"></div>
         </div>
-          <div class="lc-box">
+          <div class="lc-box ${f.doll ? 'has-doll' : ''}">
             <canvas class="lc-frame"></canvas>
             ${f.doll ? '<div class="lc-doll"></div>' : ''}
             <div class="lc-text">${body}${creditPos === 'after' ? credit : ''}</div>

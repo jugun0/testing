@@ -55,7 +55,8 @@
 .lc-soft { position: relative; display: inline-block; color: transparent; }
 .lc-soft canvas { position: absolute; }
 
-/* 인형: 칸의 왼쪽 아래 모서리에 살짝 걸쳐 서 있음 (글이 시작하는 자리는 가리지 않는 폭) */
-.lc-doll { position: absolute; left: calc(50px - 154.6px * var(--u)); bottom: calc(-62px * var(--u) - max(0px, 50px - (var(--u) - 1) * 220px)); width: calc(154.6px * var(--u)); height: calc(268px * var(--u)); background: url("../assets/lace/doll.png") 0 0 / 100% 100% no-repeat; }
+/* 인형: 칸의 왼쪽 아래 모서리에 살짝 걸쳐 서 있음 (걸친 만큼 글 시작 위치를 .has-doll 에서 밀어줌) */
+.lc-doll { position: absolute; left: calc(80px - 154.6px * var(--u)); bottom: calc(-62px * var(--u) - max(0px, 50px - (var(--u) - 1) * 220px)); width: calc(154.6px * var(--u)); height: calc(268px * var(--u)); background: url("../assets/lace/doll.png") 0 0 / 100% 100% no-repeat; }
 /* 정사각형 · 세로형: 왼쪽 자리가 없어서 칸 오른쪽 위 모서리에 작게 */
 .card:not([data-shape="landscape"]) .lc-doll { left: auto; bottom: auto; right: 22px; top: -124px; width: 93.5px; height: 162px; }
+.card[data-shape="landscape"] .lc-box.has-doll { padding-left: calc(58px + var(--pad-in)); }
