@@ -99,6 +99,8 @@
         { group: P, key: k + 'T', type: 'text', label: `사진 ${i + 1} 이름`, default: cap },
       ]),
       { group: P, key: 'sep', type: 'text', label: '사진 1과 2 사이 기호', default: ':' },
+      { group: P, key: 'sep2', type: 'text', label: '사진 2와 3 사이 기호', default: '+' },
+      { group: P, key: 'sep3', type: 'text', label: '사진 3과 4 사이 기호', default: '+' },
       { group: C, key: 'dots', type: 'toggle', label: '도트 무늬', default: true },
       { group: C, key: 'edge', type: 'toggle', label: '위아래 레이스', default: true },
       { group: C, key: 'frame', type: 'color', label: '물결 테두리', default: '#E8DEE3' },
@@ -127,7 +129,7 @@
             ${creditPos === 'bottom' && credit ? `<div class="lc-foot">${credit}</div>` : ''}
           </div>
           <div class="lc-icons">${items.map(([k], i) => `
-            ${i ? `<div class="lc-gap">${i === 1 ? soft(f.sep) : ''}</div>` : ''}
+            ${i ? `<div class="lc-gap">${soft([f.sep, f.sep2, f.sep3][i - 1])}</div>` : ''}
             <div class="lc-item">
               <div class="lc-pic ${f.burn ? 'clear' : ''}" style="background-image:${f.burn ? '' : 'linear-gradient(rgba(246,212,224,.1),rgba(246,212,224,.1)),'}var(--f-${k})"></div>
               <div class="lc-cap">${soft(f[k + 'T'])}</div>
