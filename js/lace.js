@@ -63,18 +63,26 @@
     for (const [c, w] of chars) { x.fillText(c, at, H / 2); at += w; }
   }
 
-  /** 리본 칸 속 Love 손글씨: 누끼 이미지를 고른 색으로 물들여 그림 */
-  const love = new Image();
-  love.onload = () => window.dispatchEvent(new Event('design-asset'));
-  love.src = 'assets/lace/love.png';
-  function drawLove(cv, color) {
-    if (!love.naturalWidth) return;
-    cv.width = love.naturalWidth; cv.height = love.naturalHeight;
+  /** sweetheart 세 칸 장식: 누끼 이미지를 고른 색으로 물들이고 칸 안을 희게 채움 */
+  const sweet = new Image();
+  sweet.onload = () => window.dispatchEvent(new Event('design-asset'));
+  sweet.src = 'assets/lace/sweetheart.png';
+  function drawSweet(cv, color) {
+    if (!sweet.naturalWidth) return;
+    const W = cv.width = sweet.naturalWidth, H = cv.height = sweet.naturalHeight;
     const x = cv.getContext('2d');
-    x.drawImage(love, 0, 0);
+    x.drawImage(sweet, 0, 0);
     x.globalCompositeOperation = 'source-in';
     x.fillStyle = color;
-    x.fillRect(0, 0, cv.width, cv.height);
+    x.fillRect(0, 0, W, H);
+    x.globalCompositeOperation = 'destination-over';
+    x.fillStyle = 'rgba(255,255,255,.85)';
+    for (const [l, r] of [[0.006, 0.329], [0.336, 0.664], [0.671, 0.993]]) {
+      const a = l * W, b = 0.022 * H, c = r * W, d = 0.965 * H, q = 0.06 * H;
+      x.beginPath(); x.moveTo(a + q, b);
+      x.arcTo(c, b, c, d, q); x.arcTo(c, d, a, d, q); x.arcTo(a, d, a, b, q); x.arcTo(a, b, c, b, q);
+      x.fill();
+    }
   }
 
   const D = '디데이', P = '아이콘 사진', C = '꾸밈 · 색';
@@ -98,7 +106,7 @@
       layout: { padOut: 40, padIn: 34, gap: 26, v: 'center' },
     },
     fields: [
-      { group: D, key: 'plateC', type: 'color', label: '리본 속 Love 색', default: '#CF98C4' },
+      { group: D, key: 'sweetC', type: 'color', label: 'sweetheart 색', default: '#A8979F' },
       { group: D, key: 'd1', type: 'text', label: '첫 번째 디데이', default: '세현 ♥ + 289' },
       { group: D, key: 'd1date', type: 'date', label: '시작한 날 (1일째, 숫자는 매일 자동으로 바뀌어요)', default: '2026-03-09' },
       { group: D, key: 'd1c', type: 'color', label: '글자색', default: '#8CCBB5' },
@@ -125,7 +133,7 @@
       ${f.edge ? '<div class="lc-edge top"></div><div class="lc-edge bottom"></div>' : ''}
       <div class="d-lace">
         <div class="lc-side">
-          <div class="lc-plate"><canvas class="lc-love"></canvas></div>
+          <canvas class="lc-sweet"></canvas>
           <div class="lc-tags">${tag('d1')}${tag('d2')}</div>
           <div class="lc-ribbon"></div>
         </div>
@@ -147,7 +155,7 @@
     after: (card) => {
       const cs = getComputedStyle(card);
       drawFrame(card.querySelector('.lc-frame'), cs.getPropertyValue('--f-frame'), cs.getPropertyValue('--f-dash'));
-      drawLove(card.querySelector('.lc-love'), cs.getPropertyValue('--f-plateC'));
+      drawSweet(card.querySelector('.lc-sweet'), cs.getPropertyValue('--f-sweetC'));
       const u = parseFloat(cs.getPropertyValue('--u')) || 1;
       card.querySelectorAll('.lc-soft').forEach((n) => softText(n, SOFT / u));
     },

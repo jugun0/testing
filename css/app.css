@@ -363,9 +363,30 @@ body.compact { --preview-h: 26svh; }
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-/* 레이스 테마 */
-body { background: var(--bg) url("../assets/lace/dots.png") 0 0 / 511px 281px; }
-.preview { background: var(--bg) url("../assets/lace/lace-top.png") 0 0 / 420px auto repeat-x; padding-top: 34px; padding-bottom: 28px; }
+/* 체크 · 도트 · 별 테마 (assets/ui) */
+:root {
+  --gingham-pink: linear-gradient(90deg, rgba(244, 190, 206, .22) 50%, transparent 50%) 0 0 / 14px 14px, linear-gradient(rgba(244, 190, 206, .22) 50%, transparent 50%) 0 0 / 14px 14px;
+  --gingham-gray: linear-gradient(90deg, rgba(150, 135, 145, .07) 50%, transparent 50%) 0 0 / 14px 14px, linear-gradient(rgba(150, 135, 145, .07) 50%, transparent 50%) 0 0 / 14px 14px;
+  --dot-pink: radial-gradient(circle, rgba(240, 180, 198, .34) 1.7px, transparent 2.2px) 0 0 / 11px 11px;
+  --dot-gray: radial-gradient(circle, rgba(150, 135, 145, .17) 1.7px, transparent 2.2px) 0 0 / 11px 11px;
+}
+body { background: var(--bg) url("../assets/ui/pinkdot.svg") 0 0 / 320px; }
+.topbar { background: url("../assets/ui/plaid.svg") 0 0 / 224px; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 1.5px dashed #E8DEE3; }
+.brand { background: rgba(255, 255, 255, .86); padding: 5px 14px 5px 8px; border-radius: 999px; }
+.brand-mark { width: 50px; height: 28px; background: none; box-shadow: none; }
+.preview { background: #fff url("../assets/ui/polka.svg") 50% 0 / 240px; padding-top: 18px; padding-bottom: 30px; }
+.preview::after { display: none; }
+.preview-meta, .preview-toggle { background: rgba(255, 255, 255, .9); border-radius: 8px; padding: 3px 8px; }
+.preview-meta { left: 12px; }
+.tabs { background: #fff; gap: 5px; }
+/* 탭마다 다른 무늬, 같은 톤 */
+.tab { background: var(--dot-gray), #FDFBFC; }
+.tab:nth-child(odd) { background: var(--gingham-gray), #FDFBFC; }
+.tab svg, .tab-t { position: relative; }
+.tab[aria-selected="true"] { background: var(--dot-pink), #FDEFF3; box-shadow: inset 0 0 0 1.5px #F0C3D0; }
+.tab:nth-child(odd)[aria-selected="true"] { background: var(--gingham-pink), #FEF4F7; }
+/* 묶음 제목은 체크 테이프처럼 */
+.group-head { background: var(--gingham-pink), #FFF9FB; margin: 0 -4px 16px; padding: 8px 12px; border-radius: 8px; }
 .group { outline: 1.5px dashed #F7D2E2; outline-offset: -8px; padding: 24px 20px; }
 .group-head, .dname { font-weight: 700; }
 .btn-primary { background: #C96C87; font-weight: 700; }

@@ -6,9 +6,9 @@
   display: grid;
   grid-template-columns: calc(262px * var(--u)) minmax(0, 1fr);
   column-gap: 40px;
-  /* 남는 높이는 칸 위 3 : 칸과 사진 사이 3 : 사진 아래 0.6 으로 나눔 */
-  grid-template-rows: 3fr auto 3fr auto .6fr;
-  padding: 6% 0 5.2%;
+  /* 남는 높이는 칸 위 3 : 칸과 사진 사이 2.2 : 사진 아래 1.4 으로 나눔 */
+  grid-template-rows: 3fr auto 2.2fr auto 1.4fr;
+  padding: 6% 0 5.6%;
   font-family: Galmuri11, "Pretendard Variable", sans-serif;
   letter-spacing: -.06em;
   color: var(--f-cap);
@@ -25,11 +25,10 @@
 .lc-side { align-items: center; }
 /* 글이 길어져 칸이 커지면(--u > 1) 디데이를 칸 윗선보다 살짝 아래로 */
 .card[data-shape="landscape"] .lc-side { padding-top: min(72px, calc((var(--u) - 1) * 420px)); }
-.lc-plate, .lc-tag { display: flex; align-items: center; justify-content: center; white-space: nowrap; background: 0 0 / 100% 100% no-repeat; }
-.lc-plate { width: calc(262px * var(--u)); height: calc(77px * var(--u)); background-image: url("../assets/lace/dday.png"); }
-.lc-love { width: calc(118px * var(--u)); height: calc(45px * var(--u)); margin-top: calc(-1px * var(--u)); }
+.lc-tag { display: flex; align-items: center; justify-content: center; white-space: nowrap; background: 0 0 / 100% 100% no-repeat; }
+.lc-sweet { display: block; flex: none; width: calc(238px * var(--u)); height: calc(81.5px * var(--u)); }
 .lc-tag { width: calc(214px * var(--u)); height: calc(57px * var(--u)); margin-top: calc(24px * var(--u)); background-image: url("../assets/lace/tag.png"); font-size: calc(18px * var(--u)); }
-.lc-ribbon { width: calc(138px * var(--u)); height: calc(281px * var(--u)); margin-top: auto; margin-bottom: min(0px, calc((var(--u) - 1) * 60px - 20px)); background: url("../assets/lace/ribbon.png") 0 0 / 100% 100% no-repeat; }
+.lc-ribbon { width: calc(138px * var(--u)); height: calc(281px * var(--u)); margin-top: auto; margin-bottom: min(0px, calc((var(--u) - 1) * 200px - 44px)); background: url("../assets/lace/ribbon.png") 0 0 / 100% 100% no-repeat; }
 .lc-tags { margin-bottom: calc(48px * var(--u)); }
 .lc-box { position: relative; min-height: 330px; display: flex; flex-direction: column; padding: calc(30px + var(--pad-in)); }
 .lc-frame { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
